@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>홈케어 현장 견적기</title>
+<meta name="description" content="교원 웰스 홈케어 6개 품목 실시간 견적 계산기 · 패키지 할인·견적 저장·이미지 공유 지원">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lifetechkor.github.io/estimate/">
+<meta property="og:title" content="홈케어 현장 견적기 (교원 웰스)">
+<meta property="og:description" content="1월 2일 시행 단가·패키지 할인 자동 계산! 각자 폰에 독립 저장되고 견적서 이미지로 바로 공유할 수 있어요.">
+<meta property="og:image" content="https://lifetechkor.github.io/estimate/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --green: #16A34A;
+    --amber: #D97706;
+    --red: #DC2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+      --amber: #FBBF24;
+      --red: #F87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 16px calc(28px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sticky-head {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--ground);
+    padding: calc(10px + env(safe-area-inset-top)) 0 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 0 2px;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .brand-logo-box {
+    background: #FFFFFF;
+    border-radius: 9px;
+    padding: 4px 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .06);
+  }
+  .brand-logo {
+    height: 19px;
+    width: auto;
+    display: block;
+  }
+  .topbar-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--text);
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .icon-btn.only-icon {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    box-shadow: 0 1px 3px rgb(0 0 0 / .06);
+  }
+  .icon-btn:active { transform: scale(.97); }
+  .glyph {
+    width: 18px;
+    height: 18px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  /* Hero card with backdrop (compact + sticky) */
+  .hero {
+    background: #14181F url(_platform/backdrops/e4.jpg) center / cover;
+    border-radius: 18px;
+    padding: 13px 15px;
+    color: #FFFFFF;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 6px 16px rgb(0 0 0 / .12);
+  }
+  .hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .hero-label {
+    font-size: 12px;
+    color: rgb(255 255 255 / .76);
+    margin: 0 0 3px;
+  }
+  .hero-price-line {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .hero-price-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .hero-orig-wrap {
+    display: none;
+    align-items: baseline;
+    gap: 5px;
+    font-size: 15px;
+    font-weight: 700;
+    color: rgb(255 255 255 / .74);
+    letter-spacing: -0.02em;
+  }
+  .hero-orig-wrap.show {
+    display: inline-flex;
+  }
+  .hero-orig-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgb(255 255 255 / .68);
+  }
+  .hero-orig-price {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+  .hero-orig-price.no-strike {
+    text-decoration: none;
+    color: rgb(255 255 255 / .9);
+  }
+  .hero-price {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin: 0;
+  }
+  .hero-price .unit {
+    font-size: 16px;
+    font-weight: 600;
+    color: rgb(255 255 255 / .76);
+    margin-left: 2px;
+  }
+  .hero-disc-row {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgb(74 222 128 / .18);
+    border-radius: 11px;
+    padding: 7px 12px;
+  }
+  .hero-disc-row.show {
+    display: flex;
+  }
+  .hero-disc-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #DCFCE7;
+  }
+  .hero-disc-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: #4ADE80;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .hero-badge {
+    background: rgb(255 255 255 / .16);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .hero-stat {
+    background: rgb(255 255 255 / .12);
+    border-radius: 10px;
+    padding: 6px 9px;
+    min-width: 0;
+  }
+  .hero-stat-k {
+    font-size: 10px;
+    color: rgb(255 255 255 / .72);
+    margin-bottom: 2px;
+  }
+  .hero-stat-v {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Layout grid on wide screens */
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  @media (min-width: 720px) {
+    .grid {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .card-sub {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+
+  /* Presets */
+  .presets {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .presets::-webkit-scrollbar { display: none; }
+  .chip {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out, background 150ms ease-out;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  /* Item rows */
+  .items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .item-row {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 68px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 150ms ease-out;
+  }
+  .item-row:active { transform: scale(.99); }
+  .item-row.selected {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .item-thumb {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: var(--card);
+  }
+  .item-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .item-name {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .item-meta {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .item-row.selected .item-meta {
+    color: rgb(255 255 255 / .72);
+  }
+  @media (prefers-color-scheme: dark) {
+    .item-row.selected .item-meta {
+      color: rgb(17 18 20 / .68);
+    }
+  }
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .step-btn {
+    appearance: none;
+    border: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .step-btn:active { transform: scale(.94); }
+  .item-row.selected .step-btn {
+    background: rgb(255 255 255 / .18);
+    color: var(--on-key);
+  }
+  @media (prefers-color-scheme: dark) {
+    .item-row.selected .step-btn {
+      background: rgb(17 18 20 / .14);
+    }
+  }
+  .step-qty {
+    min-width: 22px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  /* Save quote form */
+  .save-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .save-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .save-row {
+    display: flex;
+    gap: 8px;
+  }
+  .field {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    width: 100%;
+    min-width: 0;
+    flex: none;
+    outline: none;
+  }
+  .save-row .field {
+    flex: 1;
+    width: auto;
+  }
+  .save-grid .save-btn-tall {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    height: 100%;
+    min-height: 96px;
+    padding: 0 20px;
+  }
+  .field::placeholder { color: var(--faint); }
+  .field:focus { box-shadow: 0 0 0 2px var(--key); }
+  .primary-btn {
+    appearance: none;
+    border: 0;
+    background: var(--key);
+    color: var(--on-key);
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 120ms ease-out;
+  }
+  .primary-btn:active { transform: scale(.97); }
+  .primary-btn:disabled {
+    opacity: .38;
+    cursor: default;
+  }
+
+  /* Benefit points */
+  .points {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .point {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .point strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  /* Saved quotes */
+  .saved-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .saved-item {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .saved-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .saved-main {
+    min-width: 0;
+    flex: 1;
+  }
+  .saved-memo {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .saved-phone {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-bottom: 2px;
+  }
+  .saved-sub {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .saved-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .saved-price {
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .saved-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .act-chip {
+    appearance: none;
+    border: 0;
+    text-decoration: none;
+    background: var(--card);
+    color: var(--text);
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 72px;
+    transition: transform 120ms ease-out;
+  }
+  .act-chip:active { transform: scale(.97); }
+  .act-chip.primary {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .act-chip svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+  .del-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* Modal sheet for settings */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / .45);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    background: var(--card);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 82vh;
+    overflow-y: auto;
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: 0 8px 28px rgb(0 0 0 / .14);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .setting-label {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .num-field {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    height: 40px;
+    width: 116px;
+    padding: 0 12px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+    outline: none;
+  }
+  .num-field:focus { box-shadow: 0 0 0 2px var(--key); }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: var(--key);
+    color: var(--on-key);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+    z-index: 80;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sticky-head">
+    <div class="topbar">
+      <div class="brand-wrap">
+        <span class="brand-logo-box"><img class="brand-logo" src="img/kyowon-logo.png" alt="교원"></span>
+        <h1 class="topbar-title">웰스 홈케어 현장 견적</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn only-icon" id="resetBtn" type="button" aria-label="초기화" title="초기화">
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+        <button class="icon-btn only-icon" id="settingsBtn" type="button" aria-label="단가 설정" title="단가 설정">
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-top">
+        <div style="min-width:0;">
+          <p class="hero-label" id="heroLabel">품목을 선택해 주세요</p>
+          <div class="hero-price-line">
+            <p class="hero-price"><span id="finalPrice">0</span><span class="unit">원</span></p>
+            <div class="hero-orig-wrap" id="heroOrigWrap">
+              <span class="hero-orig-label">원금</span>
+              <span class="hero-orig-price" id="heroOrigPrice">0원</span>
+            </div>
+          </div>
+        </div>
+        <span class="hero-badge" id="discountBadge">품목 선택 대기</span>
+      </div>
+      <div class="hero-disc-row" id="heroDiscRow">
+        <span class="hero-disc-label" id="heroDiscLabel">패키지 할인 금액</span>
+        <span class="hero-disc-value" id="heroDiscValue">-0원</span>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-k">단품 원금</div>
+          <div class="hero-stat-v" id="rawPrice">0원</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-k">할인 금액</div>
+          <div class="hero-stat-v" id="discountAmount">0원</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-k">시공 품목</div>
+          <div class="hero-stat-v" id="qtyStat">0개</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">추천 조합 바로 선택</h2>
+          <span class="card-sub">눌러서 바로 비교</span>
+        </div>
+        <div class="presets" id="presets">
+          <button class="chip" type="button" data-preset="starter">도기+세척건 · 6.5만</button>
+          <button class="chip" type="button" data-preset="bath3">욕실 3종 · 9.5만</button>
+          <button class="chip" type="button" data-preset="bathfull">욕실+샤워부스 · 14만</button>
+          <button class="chip" type="button" data-preset="all">전체 5종 · 17만</button>
+          <button class="chip" type="button" data-preset="allgun">전체+세척건 · 20.5만</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">시공 품목</h2>
+          <span class="card-sub" id="countSummary">0개 선택</span>
+        </div>
+        <div class="items" id="itemsList"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">현장 안내 포인트</h2>
+          <span class="card-sub">고객 설명용</span>
+        </div>
+        <div class="points">
+          <div class="point">
+            <strong>1/2 시행 · 도기 코팅 35,000원 / 결합 65,000원</strong>
+            2027년 1월 2일 방문 건부터 도기 코팅 단독 35,000원(1/1까지 30,000원), 세척건 35,000원, 같은 방문에서 함께 시공 시 65,000원(5,000원 할인)으로 적용돼요.
+          </div>
+          <div class="point">
+            <strong>접수 대상 확대 · 자사 고객 코드 전체</strong>
+            도기 코팅과 세척건은 상품군·모델 무관하게 자사 고객 코드 보유 고객 전체가 접수할 수 있어요. 단, 타사 비데가 설치된 도기는 시공할 수 없어요.
+          </div>
+          <div class="point">
+            <strong>웰스 코팅 묶음 기준 (출장·세팅비 중복 제외)</strong>
+            단품은 도기·세면대·거울 55,000원 / 싱크볼 65,000원 / 샤워부스 80,000원이며, 함께 묶으면 추가 품목마다 +20,000원 / +30,000원 / +45,000원만 더해져요.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">견적 저장</h2>
+          <span class="card-sub">현장 메모</span>
+        </div>
+        <div class="save-grid">
+          <input class="field" id="memoInput" type="text" placeholder="고객명/메모 (예: 102동 504호 김OO님)">
+          <input class="field" id="phoneInput" type="tel" inputmode="tel" placeholder="전화번호 (예: 010-1234-5678)">
+          <button class="primary-btn save-btn-tall" id="saveQuoteBtn" type="button" disabled>저장</button>
+        </div>
+        <div class="saved-list" id="savedList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="단가 및 할인율 설정">
+    <div class="card-head">
+      <h2 class="card-title">단가 · 할인율 설정</h2>
+      <button class="icon-btn" id="closeSheetBtn" type="button">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+        닫기
+      </button>
+    </div>
+    <div class="card-sub">웰스 공식 공지 단가로 설정돼 있어요. 필요할 때만 수정해 저장하세요.</div>
+    <div id="priceSettings"></div>
+    <div class="card-head" style="margin-top:4px;">
+      <h3 class="card-title" style="font-size:14px;">도기·세척건 특가 및 결합 (1/2 시행)</h3>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">도기 단독 특가</span>
+      <input class="num-field" id="ceramicSoloInput" type="number" step="1000" min="0">
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">도기+세척건 결합 할인</span>
+      <input class="num-field" id="comboDiscInput" type="number" step="1000" min="0">
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">코팅 추가 시공 기준 (세팅비)</span>
+      <input class="num-field" id="baseFeeInput" type="number" step="1000" min="0">
+    </div>
+    <div class="save-row">
+      <button class="icon-btn" id="restoreDefaultBtn" type="button" style="height:44px;border-radius:12px;background:var(--fill);justify-content:center;">기본값 복원</button>
+      <button class="primary-btn" id="saveSettingsBtn" type="button" style="flex:1;">설정 저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="imageSheetBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="견적서 이미지 공유">
+    <div class="card-head">
+      <h2 class="card-title">견적서 이미지</h2>
+      <button class="icon-btn" id="closeImageSheetBtn" type="button">닫기</button>
+    </div>
+    <div class="card-sub">아래 버튼으로 문자·카톡 공유 창을 열거나 이미지를 길게 눌러 저장하세요.</div>
+    <div id="quoteImageWrap" style="width:100%;max-height:52vh;overflow:auto;border-radius:14px;background:var(--fill);padding:8px;">
+      <img id="quotePreviewImg" alt="견적서 캡처 이미지" style="width:100%;height:auto;border-radius:10px;display:block;">
+    </div>
+    <a class="primary-btn" id="quoteDownloadLink" download="웰스홈케어_견적서.png" href="#" style="text-decoration:none;display:flex;align-items:center;justify-content:center;height:48px;width:100%;">문자·카톡으로 이미지 공유</a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ITEMS = [
+  { id: 'ceramic', name: '도기(양변기) 코팅', type: 'coating', defaultPrice: 55000, addon: 20000, desc: '오염이 잘 달라붙지 않아 청소가 편리합니다' },
+  { id: 'basin',   name: '세면대 코팅',      type: 'coating', defaultPrice: 55000, addon: 20000, desc: '깨끗함이 오래가고, 일상이 더 쾌적해집니다' },
+  { id: 'mirror',  name: '욕실 거울 코팅',   type: 'coating', defaultPrice: 55000, addon: 20000, desc: '물때·오염 걱정은 줄이고, 청소 부담을 가볍게!' },
+  { id: 'booth',   name: '샤워부스 코팅',    type: 'coating', defaultPrice: 80000, addon: 45000, desc: '물때·오염 걱정은 줄이고, 청소 부담을 가볍게!' },
+  { id: 'sink',    name: '주방 싱크볼 코팅', type: 'coating', defaultPrice: 65000, addon: 30000, desc: '반짝임이 오래가고, 주방이 더 깨끗해집니다' },
+  { id: 'gun',     name: '욕실 세척건 설치', type: 'gun',     defaultPrice: 35000, addon: 35000, desc: '제품+설치 포함' }
+];
+const DEFAULT_BASE_FEE = 35000;
+const DEFAULT_CERAMIC_SOLO = 35000;
+const DEFAULT_COMBO_DISC = 5000;
+
+const PRESETS = {
+  starter:  { ceramic: 1, gun: 1 },
+  bath3:    { ceramic: 1, basin: 1, mirror: 1 },
+  bathfull: { ceramic: 1, basin: 1, mirror: 1, booth: 1 },
+  all:      { ceramic: 1, basin: 1, mirror: 1, booth: 1, sink: 1 },
+  allgun:   { ceramic: 1, basin: 1, mirror: 1, booth: 1, sink: 1, gun: 1 }
+};
+
+const fmt = n => Number(n || 0).toLocaleString('ko-KR');
+
+function getNum(key, fallback) {
+  const saved = localStorage.getItem(key);
+  if (saved === null || saved === '') return fallback;
+  const n = parseInt(saved, 10);
+  return Number.isFinite(n) ? Math.max(0, n) : fallback;
+}
+function getPrice(id) {
+  const item = ITEMS.find(x => x.id === id);
+  return getNum('hk2_price_' + id, item.defaultPrice);
+}
+function getAddon(id) {
+  const item = ITEMS.find(x => x.id === id);
+  if (item.type === 'gun') return getPrice('gun');
+  return getNum('hk2_addon_' + id, item.addon);
+}
+function getBaseFee() { return getNum('hk2_base_fee', DEFAULT_BASE_FEE); }
+function getCeramicSolo() { return getNum('hk2_ceramic_solo', DEFAULT_CERAMIC_SOLO); }
+function getComboDisc() { return getNum('hk2_combo_disc', DEFAULT_COMBO_DISC); }
+
+function getQty(id) {
+  return getNum('hk_qty_' + id, 0);
+}
+function getQuotes() {
+  try {
+    return JSON.parse(localStorage.getItem('hk_quotes') || '[]');
+  } catch { return []; }
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function computeTotals() {
+  let raw = 0, totalQty = 0, coatingQty = 0, coatingAddonSum = 0;
+  ITEMS.forEach(item => {
+    const q = getQty(item.id);
+    if (q > 0) {
+      raw += getPrice(item.id) * q;
+      totalQty += q;
+      if (item.type === 'coating') {
+        coatingQty += q;
+        coatingAddonSum += getAddon(item.id) * q;
+      }
+    }
+  });
+  const gunQty = getQty('gun');
+  const ceramicQty = getQty('ceramic');
+  const baseFee = getBaseFee();
+  const ceramicSolo = getCeramicSolo();
+  const comboDisc = getComboDisc();
+  const gunPrice = getPrice('gun');
+
+  let finalPrice = 0;
+  let badgeText = '품목 선택 대기';
+  let labelText = '웰스 공식 견적 (출장비 0원)';
+
+  if (totalQty === 0) {
+    finalPrice = 0;
+  } else if (coatingQty === 1 && ceramicQty === 1) {
+    // 1/2 시행: 도기 코팅 단독 특가 35,000원 / 도기+세척건 결합 65,000원(5,000원 할인)
+    if (gunQty > 0) {
+      finalPrice = ceramicSolo + gunPrice * gunQty - comboDisc;
+      badgeText = '도기+세척건 ' + fmt(comboDisc) + '원 할인';
+      labelText = '1/2 시행 결합 특가 (자사 고객 전체)';
+    } else {
+      finalPrice = ceramicSolo;
+      badgeText = '1/2 시행 단독 특가';
+      labelText = '도기 코팅 단독 (1/1까지 30,000원)';
+    }
+    raw = ceramicSolo + gunPrice * gunQty;
+  } else if (coatingQty === 0) {
+    finalPrice = gunPrice * gunQty;
+    badgeText = '세척건 단독 접수';
+    labelText = '1/2부터 자사 고객 코드 전체 접수';
+  } else {
+    // 웰스 코팅 공식 묶음 공식: 기본 35,000 + sum(추가가 × 수량) + 세척건
+    finalPrice = baseFee + coatingAddonSum + gunPrice * gunQty;
+    const saved = Math.max(0, raw - finalPrice);
+    if (saved > 0) badgeText = '패키지 ' + fmt(saved) + '원 할인';
+    else badgeText = '단품 정가 적용';
+  }
+
+  const discountAmount = Math.max(0, raw - finalPrice);
+  return { raw, finalPrice, discountAmount, totalQty, badgeText, labelText };
+}
+
+function render() {
+  const { raw, finalPrice, discountAmount, totalQty, badgeText, labelText } = computeTotals();
+  document.getElementById('heroLabel').textContent = totalQty === 0 ? '품목을 선택해 주세요' : labelText;
+  document.getElementById('finalPrice').textContent = fmt(finalPrice);
+  document.getElementById('rawPrice').textContent = fmt(raw) + '원';
+  document.getElementById('discountAmount').textContent = discountAmount > 0 ? '-' + fmt(discountAmount) + '원' : '0원';
+  document.getElementById('qtyStat').textContent = totalQty + '개';
+  document.getElementById('countSummary').textContent = totalQty + '개 선택';
+  document.getElementById('saveQuoteBtn').disabled = totalQty === 0;
+  document.getElementById('discountBadge').textContent = badgeText;
+
+  const origWrap = document.getElementById('heroOrigWrap');
+  const origPriceEl = document.getElementById('heroOrigPrice');
+  const discRow = document.getElementById('heroDiscRow');
+  const discLabel = document.getElementById('heroDiscLabel');
+  const discValue = document.getElementById('heroDiscValue');
+  if (totalQty > 0) {
+    origWrap.classList.add('show');
+    origPriceEl.textContent = fmt(raw) + '원';
+    origPriceEl.classList.toggle('no-strike', discountAmount === 0);
+  } else {
+    origWrap.classList.remove('show');
+  }
+  if (totalQty > 0 && discountAmount > 0) {
+    discRow.classList.add('show');
+    discLabel.textContent = badgeText;
+    discValue.textContent = '-' + fmt(discountAmount) + '원';
+  } else {
+    discRow.classList.remove('show');
+  }
+
+  const list = document.getElementById('itemsList');
+  list.innerHTML = '';
+  ITEMS.forEach(item => {
+    const q = getQty(item.id);
+    const p = getPrice(item.id);
+    const metaText = `${fmt(p)}원 · ${item.desc}`;
+    const row = document.createElement('div');
+    row.className = 'item-row' + (q > 0 ? ' selected' : '');
+    row.innerHTML = `
+      <img class="item-thumb" src="img/${item.id}.jpg" alt="${item.name}">
+      <div class="item-info">
+        <div class="item-name">${item.name}</div>
+        <div class="item-meta">${metaText}</div>
+      </div>
+      <div class="stepper">
+        <button class="step-btn" type="button" data-act="dec" aria-label="빼기">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-minus"></use></svg>
+        </button>
+        <span class="step-qty">${q}</span>
+        <button class="step-btn" type="button" data-act="inc" aria-label="더하기">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        </button>
+      </div>`;
+    row.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (btn) {
+        const act = btn.dataset.act;
+        const next = act === 'inc' ? q + 1 : Math.max(0, q - 1);
+        localStorage.setItem('hk_qty_' + item.id, String(next));
+      } else {
+        localStorage.setItem('hk_qty_' + item.id, String(q === 0 ? 1 : 0));
+      }
+      render();
+    });
+    list.appendChild(row);
+  });
+
+  document.querySelectorAll('#presets .chip').forEach(ch => {
+    const p = PRESETS[ch.dataset.preset];
+    const match = ITEMS.every(it => getQty(it.id) === (p[it.id] || 0));
+    ch.classList.toggle('active', match);
+  });
+
+  renderSaved();
+}
+
+function formatPhone(v) {
+  const d = String(v || '').replace(/\D/g, '').slice(0, 11);
+  if (d.length <= 3) return d;
+  if (d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3);
+  if (d.length === 10 && d.startsWith('02')) return d.slice(0, 2) + '-' + d.slice(2, 6) + '-' + d.slice(6);
+  if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+  return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+}
+
+function buildQuoteText(q) {
+  const lines = [
+    '[교원 웰스 홈케어 견적 안내]',
+    `고객: ${q.memo}`,
+  ];
+  if (q.phone) lines.push(`연락처: ${q.phone}`);
+  lines.push(`시공 항목: ${q.summary}`);
+  if (q.raw && q.discount > 0) {
+    lines.push(`단품 원금: ${fmt(q.raw)}원`);
+    lines.push(`할인 금액: -${fmt(q.discount)}원`);
+  }
+  lines.push(`최종 금액: ${fmt(q.price)}원 (출장비 0원)`);
+  lines.push(`작성일시: ${q.date}`);
+  lines.push('※ 도기 코팅·세척건은 타사 비데 설치 도기 시공 불가');
+  return lines.join('\n');
+}
+
+document.getElementById('closeImageSheetBtn').addEventListener('click', () => {
+  document.getElementById('imageSheetBackdrop').classList.remove('open');
+});
+document.getElementById('imageSheetBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'imageSheetBackdrop') e.currentTarget.classList.remove('open');
+});
+
+function drawRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(x, y, w, h, r);
+  } else {
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+}
+
+function renderQuoteCanvas(q, includeExternalImages) {
+  const W = 750;
+  const pad = 28;
+  const innerW = W - pad * 2;
+  const selected = [];
+  let totalQty = 0;
+  ITEMS.forEach(it => {
+    const qty = (q.qtys && q.qtys[it.id]) || 0;
+    if (qty > 0) {
+      selected.push({ item: it, qty, unitPrice: getPrice(it.id) });
+      totalQty += qty;
+    }
+  });
+  const rawVal = q.raw != null ? q.raw : selected.reduce((s, x) => s + x.unitPrice * x.qty, 0);
+  const discVal = q.discount != null ? q.discount : Math.max(0, rawVal - q.price);
+  const hasDisc = discVal > 0;
+
+  const topbarH = 66;
+  const heroH = hasDisc ? 268 : 204;
+  const cardPad = 24;
+  const rowH = 92;
+  const rowGap = 12;
+  const itemsCardH = 54 + Math.max(1, selected.length) * rowH + Math.max(0, selected.length - 1) * rowGap + cardPad;
+  const footerH = 44;
+  const H = 26 + topbarH + 14 + heroH + 18 + itemsCardH + 16 + footerH + 16;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // App background
+  ctx.fillStyle = '#F6F7F9';
+  ctx.fillRect(0, 0, W, H);
+
+  // Topbar
+  let curY = 26;
+  let drewLogo = false;
+  if (includeExternalImages) {
+    try {
+      const logoImg = document.querySelector('.brand-logo');
+      if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+        const boxW = 94, boxH = 44;
+        ctx.fillStyle = '#FFFFFF';
+        drawRoundRect(ctx, pad, curY + 6, boxW, boxH, 12);
+        ctx.fill();
+        const scale = Math.min((boxW - 18) / logoImg.naturalWidth, (boxH - 14) / logoImg.naturalHeight);
+        const dw = logoImg.naturalWidth * scale;
+        const dh = logoImg.naturalHeight * scale;
+        ctx.drawImage(logoImg, pad + (boxW - dw) / 2, curY + 6 + (boxH - dh) / 2, dw, dh);
+        drewLogo = true;
+      }
+    } catch {}
+  }
+  if (!drewLogo) {
+    ctx.fillStyle = '#14181F';
+    drawRoundRect(ctx, pad, curY + 6, 94, 44, 12);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 18px Pretendard, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('WELLS', pad + 47, curY + 34);
+    ctx.textAlign = 'left';
+  }
+
+  ctx.fillStyle = '#111214';
+  ctx.font = 'bold 26px Pretendard, sans-serif';
+  ctx.fillText('웰스 홈케어 현장 견적', pad + 108, curY + 34);
+  ctx.fillStyle = '#6B7078';
+  ctx.font = '600 17px Pretendard, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText(q.date || '', W - pad, curY + 32);
+  ctx.textAlign = 'left';
+
+  // Hero card
+  curY += topbarH + 14;
+  const heroGrad = ctx.createLinearGradient(pad, curY, W - pad, curY + heroH);
+  heroGrad.addColorStop(0, '#14181F');
+  heroGrad.addColorStop(0.6, '#1E293B');
+  heroGrad.addColorStop(1, '#0F172A');
+  ctx.fillStyle = heroGrad;
+  drawRoundRect(ctx, pad, curY, innerW, heroH, 24);
+  ctx.fill();
+
+  const hx = pad + 28;
+  const hr = W - pad - 28;
+  ctx.fillStyle = 'rgba(255,255,255,0.78)';
+  ctx.font = '600 18px Pretendard, sans-serif';
+  const customerLine = `${q.memo || '현장 견적'}${q.phone ? '  ·  ' + q.phone : ''}`;
+  ctx.fillText(customerLine, hx, curY + 42);
+
+  const badgeText = hasDisc ? '패키지 할인 적용' : '출장비 0원 적용';
+  ctx.font = '600 16px Pretendard, sans-serif';
+  const bw = ctx.measureText(badgeText).width + 26;
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  drawRoundRect(ctx, hr - bw, curY + 20, bw, 34, 17);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.fillText(badgeText, hr - bw / 2, curY + 42);
+  ctx.textAlign = 'left';
+
+  const priceStr = fmt(q.price);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 54px Pretendard, sans-serif';
+  ctx.fillText(priceStr, hx, curY + 104);
+  const pw = ctx.measureText(priceStr).width;
+  ctx.fillStyle = 'rgba(255,255,255,0.78)';
+  ctx.font = '600 28px Pretendard, sans-serif';
+  ctx.fillText('원', hx + pw + 4, curY + 101);
+  if (hasDisc) {
+    const origText = `원금 ${fmt(rawVal)}원`;
+    const ox = hx + pw + 48;
+    ctx.fillStyle = 'rgba(255,255,255,0.68)';
+    ctx.font = '700 24px Pretendard, sans-serif';
+    ctx.fillText(origText, ox, curY + 99);
+    const ow = ctx.measureText(origText).width;
+    ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(ox, curY + 91);
+    ctx.lineTo(ox + ow, curY + 91);
+    ctx.stroke();
+  }
+
+  let statY = curY + 126;
+  if (hasDisc) {
+    ctx.fillStyle = 'rgba(74,222,128,0.20)';
+    drawRoundRect(ctx, hx, curY + 124, innerW - 56, 54, 14);
+    ctx.fill();
+    ctx.fillStyle = '#DCFCE7';
+    ctx.font = '700 20px Pretendard, sans-serif';
+    ctx.fillText('할인 금액', hx + 20, curY + 158);
+    ctx.fillStyle = '#4ADE80';
+    ctx.font = '800 28px Pretendard, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`-${fmt(discVal)}원`, hr - 20, curY + 160);
+    ctx.textAlign = 'left';
+    statY = curY + 190;
+  }
+
+  const sg = 10;
+  const sw = (innerW - 56 - sg * 2) / 3;
+  const stats = [
+    ['단품 원금', fmt(rawVal) + '원'],
+    ['할인 금액', hasDisc ? '-' + fmt(discVal) + '원' : '0원'],
+    ['시공 품목', totalQty + '개']
+  ];
+  stats.forEach((st, i) => {
+    const sx = hx + i * (sw + sg);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    drawRoundRect(ctx, sx, statY, sw, 58, 12);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.72)';
+    ctx.font = '600 14px Pretendard, sans-serif';
+    ctx.fillText(st[0], sx + 14, statY + 22);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 20px Pretendard, sans-serif';
+    ctx.fillText(st[1], sx + 14, statY + 46);
+  });
+
+  // Selected items card ONLY
+  curY += heroH + 18;
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundRect(ctx, pad, curY, innerW, itemsCardH, 24);
+  ctx.fill();
+
+  ctx.fillStyle = '#111214';
+  ctx.font = 'bold 22px Pretendard, sans-serif';
+  ctx.fillText('선택 시공 품목', hx, curY + 40);
+  ctx.fillStyle = '#6B7078';
+  ctx.font = '600 18px Pretendard, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText(`${totalQty}개 선택`, hr, curY + 40);
+  ctx.textAlign = 'left';
+
+  let ry = curY + 58;
+  const domThumbs = document.querySelectorAll('#itemsList .item-row');
+  selected.forEach(entry => {
+    ctx.fillStyle = '#111214';
+    drawRoundRect(ctx, hx, ry, innerW - 56, rowH, 16);
+    ctx.fill();
+
+    let drewThumb = false;
+    if (includeExternalImages) {
+      try {
+        const idx = ITEMS.findIndex(x => x.id === entry.item.id);
+        const imgEl = domThumbs[idx] ? domThumbs[idx].querySelector('img') : null;
+        if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+          ctx.save();
+          drawRoundRect(ctx, hx + 14, ry + 14, 64, 64, 12);
+          ctx.clip();
+          ctx.drawImage(imgEl, hx + 14, ry + 14, 64, 64);
+          ctx.restore();
+          drewThumb = true;
+        }
+      } catch {}
+    }
+    if (!drewThumb) {
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      drawRoundRect(ctx, hx + 14, ry + 14, 64, 64, 12);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 22px Pretendard, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(entry.item.name.slice(0, 2), hx + 46, ry + 54);
+      ctx.textAlign = 'left';
+    }
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 22px Pretendard, sans-serif';
+    ctx.fillText(entry.item.name, hx + 94, ry + 41);
+    ctx.fillStyle = 'rgba(255,255,255,0.72)';
+    ctx.font = '500 17px Pretendard, sans-serif';
+    ctx.fillText(`${fmt(entry.unitPrice)}원 · ${entry.item.desc}`, hx + 94, ry + 68);
+
+    const qtyLabel = entry.qty + '개';
+    ctx.font = '700 20px Pretendard, sans-serif';
+    const qw = Math.max(54, ctx.measureText(qtyLabel).width + 26);
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    drawRoundRect(ctx, hr - 16 - qw, ry + 26, qw, 40, 20);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.fillText(qtyLabel, hr - 16 - qw / 2, ry + 53);
+    ctx.textAlign = 'left';
+
+    ry += rowH + rowGap;
+  });
+
+  ctx.fillStyle = '#6B7078';
+  ctx.font = '500 16px Pretendard, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('※ 출장비 0원 · 도기 코팅/세척건은 타사 비데 설치 도기 시공 불가', W / 2, H - 22);
+  ctx.textAlign = 'left';
+
+  return canvas;
+}
+
+function shareQuoteImage(q) {
+  let dataUrl = '';
+  // Try with actual DOM thumbnails/logo first; if WebView taints canvas, fall back cleanly without external images
+  try {
+    dataUrl = renderQuoteCanvas(q, true).toDataURL('image/png');
+  } catch {
+    try {
+      dataUrl = renderQuoteCanvas(q, false).toDataURL('image/png');
+    } catch {
+      showToast('견적서 이미지를 만들지 못했어');
+      return;
+    }
+  }
+  const safeName = (q.memo || '견적서').replace(/[^\w가-힣]/g, '').slice(0, 14) || '견적서';
+  const fileName = `웰스홈케어_${safeName}.png`;
+
+  // Always show preview sheet with a real <a download> button (reliable on Android WebView!)
+  const previewImg = document.getElementById('quotePreviewImg');
+  const dlLink = document.getElementById('quoteDownloadLink');
+  previewImg.src = dataUrl;
+  dlLink.href = dataUrl;
+  dlLink.download = fileName;
+  document.getElementById('imageSheetBackdrop').classList.add('open');
+}
+
+function renderSaved() {
+  const box = document.getElementById('savedList');
+  const quotes = getQuotes();
+  box.innerHTML = '';
+  if (!quotes.length) {
+    const empty = document.createElement('div');
+    empty.className = 'card-sub';
+    empty.textContent = '아직 저장한 견적이 없어요.';
+    box.appendChild(empty);
+    return;
+  }
+  quotes.forEach((q, idx) => {
+    const el = document.createElement('div');
+    el.className = 'saved-item';
+    const telHref = q.phone ? 'tel:' + String(q.phone).replace(/\D/g, '') : '';
+    el.innerHTML = `
+      <div class="saved-top">
+        <div class="saved-main">
+          <div class="saved-memo">${q.memo}</div>
+          ${q.phone ? `<div class="saved-phone">${q.phone}</div>` : ''}
+          <div class="saved-sub">${q.summary} · ${q.date}</div>
+        </div>
+        <div class="saved-right">
+          <span class="saved-price">${fmt(q.price)}원</span>
+          <button class="del-btn" type="button" aria-label="삭제">
+            <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="saved-actions">
+        ${telHref ? `<a class="act-chip" href="${telHref}">전화</a>` : ''}
+        <button class="act-chip" type="button" data-act="sms">문자(이미지)</button>
+        <button class="act-chip primary" type="button" data-act="share">견적서 공유</button>
+      </div>`;
+    el.querySelector('.saved-top').addEventListener('click', e => {
+      if (e.target.closest('.del-btn')) {
+        const next = getQuotes().filter((_, i) => i !== idx);
+        localStorage.setItem('hk_quotes', JSON.stringify(next));
+        renderSaved();
+        return;
+      }
+      ITEMS.forEach(it => localStorage.setItem('hk_qty_' + it.id, String(q.qtys[it.id] || 0)));
+      document.getElementById('memoInput').value = q.memo || '';
+      document.getElementById('phoneInput').value = q.phone || '';
+      render();
+      showToast('저장한 견적을 불러왔어');
+    });
+    el.querySelector('[data-act="sms"]').addEventListener('click', () => shareQuoteImage(q));
+    el.querySelector('[data-act="share"]').addEventListener('click', () => shareQuoteImage(q));
+    box.appendChild(el);
+  });
+}
+
+document.getElementById('phoneInput').addEventListener('input', e => {
+  e.target.value = formatPhone(e.target.value);
+});
+
+document.querySelectorAll('#presets .chip').forEach(ch => {
+  ch.addEventListener('click', () => {
+    const p = PRESETS[ch.dataset.preset];
+    ITEMS.forEach(it => localStorage.setItem('hk_qty_' + it.id, String(p[it.id] || 0)));
+    render();
+  });
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  ITEMS.forEach(it => localStorage.setItem('hk_qty_' + it.id, '0'));
+  render();
+});
+
+document.getElementById('saveQuoteBtn').addEventListener('click', () => {
+  const { raw, finalPrice, discountAmount, totalQty } = computeTotals();
+  if (!totalQty) return;
+  const memoEl = document.getElementById('memoInput');
+  const phoneEl = document.getElementById('phoneInput');
+  const memo = memoEl.value.trim() || '현장 견적';
+  const phone = formatPhone(phoneEl.value.trim());
+  const qtys = {};
+  const parts = [];
+  ITEMS.forEach(it => {
+    const q = getQty(it.id);
+    if (q > 0) {
+      qtys[it.id] = q;
+      parts.push(it.name.replace(' 코팅', '').replace(' 설치', '') + (q > 1 ? '×' + q : ''));
+    }
+  });
+  const now = new Date();
+  const date = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const quotes = [{ memo, phone, raw, discount: discountAmount, price: finalPrice, summary: parts.join(', '), qtys, date }, ...getQuotes()].slice(0, 15);
+  localStorage.setItem('hk_quotes', JSON.stringify(quotes));
+  memoEl.value = '';
+  phoneEl.value = '';
+  renderSaved();
+  showToast('견적을 저장했어');
+});
+
+const backdrop = document.getElementById('sheetBackdrop');
+document.getElementById('settingsBtn').addEventListener('click', () => {
+  const box = document.getElementById('priceSettings');
+  box.innerHTML = `<div class="setting-row" style="margin-bottom:6px;">
+    <span class="card-sub" style="flex:1;">품목</span>
+    <span class="card-sub" style="width:92px;text-align:right;">단품가</span>
+    <span class="card-sub" style="width:84px;text-align:right;">추가가</span>
+  </div>`;
+  ITEMS.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'setting-row';
+    row.style.marginBottom = '8px';
+    if (it.type === 'coating') {
+      row.innerHTML = `
+        <span class="setting-label" style="flex:1;">${it.name}</span>
+        <input class="num-field" style="width:92px;" data-price-id="${it.id}" type="number" step="1000" value="${getPrice(it.id)}" aria-label="${it.name} 단품가">
+        <input class="num-field" style="width:84px;" data-addon-id="${it.id}" type="number" step="1000" value="${getAddon(it.id)}" aria-label="${it.name} 추가가">`;
+    } else {
+      row.innerHTML = `
+        <span class="setting-label" style="flex:1;">${it.name}</span>
+        <input class="num-field" style="width:116px;" data-price-id="${it.id}" type="number" step="1000" value="${getPrice(it.id)}">`;
+    }
+    box.appendChild(row);
+  });
+  document.getElementById('ceramicSoloInput').value = getCeramicSolo();
+  document.getElementById('comboDiscInput').value = getComboDisc();
+  document.getElementById('baseFeeInput').value = getBaseFee();
+  backdrop.classList.add('open');
+});
+document.getElementById('closeSheetBtn').addEventListener('click', () => backdrop.classList.remove('open'));
+backdrop.addEventListener('click', e => { if (e.target === backdrop) backdrop.classList.remove('open'); });
+document.getElementById('restoreDefaultBtn').addEventListener('click', () => {
+  ITEMS.forEach(it => {
+    localStorage.removeItem('hk2_price_' + it.id);
+    localStorage.removeItem('hk2_addon_' + it.id);
+  });
+  localStorage.removeItem('hk2_ceramic_solo');
+  localStorage.removeItem('hk2_combo_disc');
+  localStorage.removeItem('hk2_base_fee');
+  backdrop.classList.remove('open');
+  render();
+  showToast('공식 기본 단가로 복원했어');
+});
+document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+  document.querySelectorAll('[data-price-id]').forEach(inp => {
+    localStorage.setItem('hk2_price_' + inp.dataset.priceId, String(Math.max(0, parseInt(inp.value, 10) || 0)));
+  });
+  document.querySelectorAll('[data-addon-id]').forEach(inp => {
+    localStorage.setItem('hk2_addon_' + inp.dataset.addonId, String(Math.max(0, parseInt(inp.value, 10) || 0)));
+  });
+  localStorage.setItem('hk2_ceramic_solo', String(Math.max(0, parseInt(document.getElementById('ceramicSoloInput').value, 10) || 0)));
+  localStorage.setItem('hk2_combo_disc', String(Math.max(0, parseInt(document.getElementById('comboDiscInput').value, 10) || 0)));
+  localStorage.setItem('hk2_base_fee', String(Math.max(0, parseInt(document.getElementById('baseFeeInput').value, 10) || 0)));
+  backdrop.classList.remove('open');
+  render();
+  showToast('단가 설정을 저장했어');
+});
+
+render();
+</script>
+</body>
+</html>
